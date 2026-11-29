@@ -160,3 +160,45 @@ figcaption{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-wei
 
 /* v15: social icons under Past ventures names, centered to match the cards */
 .pv-grid .v-social{align-self:center;justify-content:center;margin-top:2px}
+
+/* v16: even Past ventures card rows: fixed logo area, two-line name, icon row */
+.past[aria-labelledby="pv-h"] .pv-grid .pv{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  text-align:center;
+  gap:18px;
+}
+.past[aria-labelledby="pv-h"] .pv-grid .pv .n{
+  flex:none;
+}
+.past[aria-labelledby="pv-h"] .pv-grid .pv-logo{
+  flex:none;
+}
+.past[aria-labelledby="pv-h"] .pv-grid .pv-name{
+  display:block;
+  width:100%;
+  margin:0;
+  flex:none;
+  min-height:calc(1.2em * 2);
+}
+.past[aria-labelledby="pv-h"] .pv-grid .v-social{
+  display:flex;
+  flex:none;
+  flex-wrap:nowrap;
+  align-items:center;
+  align-self:center;
+  justify-content:center;
+  margin:0;
+  min-height:36px;
+}
+@media (max-width:520px){
+  .past[aria-labelledby="pv-h"] .pv-grid .pv{
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    gap:12px;
+  }
+  .past[aria-labelledby="pv-h"] .pv-grid .pv-name{margin:0}
+}
