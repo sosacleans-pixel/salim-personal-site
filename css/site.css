@@ -157,3 +157,6 @@ figcaption{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-wei
 .v-social a:hover{color:#fff;background:var(--navy);border-color:var(--navy)}
 .v-social svg{width:16px;height:16px}
 .v-list{justify-content:flex-start}
+
+/* v15: social icons under Past ventures names, centered to match the cards */
+.pv-grid .v-social{align-self:center;justify-content:center;margin-top:2px}
