@@ -208,3 +208,4 @@ figcaption{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-wei
 .contact-coach{margin:-10px 0 28px;font-size:16px}
 .contact-coach a{font-weight:700}
 .form-note{margin:18px 0 0;font-size:14px;color:var(--muted)}.form-note a{color:inherit;text-decoration:underline}
+.foot-links{flex-wrap:wrap;row-gap:10px}
