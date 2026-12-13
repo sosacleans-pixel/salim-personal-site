@@ -1,4 +1,4 @@
-:root{--ink:#0e1a2b;--navy:#0e1a2b;--navy2:#16263d;--green:#2f8a5b;--green-l:#8fcfaa;--paper:#f6f4ee;--stone:#e9e5da;--line:#d8d3c6;--muted:#5d6672;--serif:"Newsreader",Georgia,serif;--sans:"Manrope",system-ui,sans-serif}
+:root{--ink:#0e1a2b;--navy:#0e1a2b;--navy2:#16263d;--green:#2f8a5b;--green-d:#1d6a41;--green-l:#8fcfaa;--paper:#f6f4ee;--stone:#e9e5da;--line:#d8d3c6;--muted:#5d6672;--serif:"Newsreader",Georgia,serif;--sans:"Manrope",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.65;-webkit-font-smoothing:antialiased;font-size:17px}
 img{max-width:100%;display:block}a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(22px,5vw,56px)}
@@ -14,7 +14,7 @@ img{max-width:100%;display:block}a{color:inherit}
 .nav ul a{text-decoration:none;position:relative;padding-bottom:4px}
 .nav ul a::after,.link-arrow::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
 .nav ul a:hover::after{transform:scaleX(1)}
-.label{color:var(--green);margin:0 0 18px;display:inline-block}
+.label{color:var(--green-d);margin:0 0 18px;display:inline-block}
 h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;margin:0}
 h1{font-size:clamp(58px,9vw,132px);line-height:.95;letter-spacing:-.035em}
 h2{font-size:clamp(36px,4.6vw,60px);line-height:1.05;margin-bottom:26px}
@@ -89,7 +89,7 @@ figcaption{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-wei
 .past{padding:clamp(80px,11vw,150px) 0;background:var(--paper);border-top:1px solid var(--line)}
 .pv-grid{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .pv{display:flex;flex-direction:column;justify-content:space-between;gap:26px;min-height:150px;padding:26px 28px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transition:background .35s}
-.pv:hover{background:var(--stone)}.pv .n{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--green)}.pv-name{font-family:var(--serif);font-size:clamp(22px,2.1vw,28px);line-height:1.2;letter-spacing:-.01em}
+.pv:hover{background:var(--stone)}.pv .n{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--green-d)}.pv-name{font-family:var(--serif);font-size:clamp(22px,2.1vw,28px);line-height:1.2;letter-spacing:-.01em}
 .cform{border-top:1px solid var(--line);padding-top:8px}
 .f-row{display:flex;flex-direction:column;padding:14px 0 10px;border-bottom:1px solid var(--line)}
 .f-row label{text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}.f-row .opt{text-transform:none;letter-spacing:0;font-weight:500}
@@ -202,3 +202,9 @@ figcaption{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-wei
   }
   .past[aria-labelledby="pv-h"] .pv-grid .pv-name{margin:0}
 }
+
+/* v17: contrast fix for small green text on light backgrounds, contact notes */
+.f-status.ok{color:var(--green-d)}
+.contact-coach{margin:-10px 0 28px;font-size:16px}
+.contact-coach a{font-weight:700}
+.form-note{margin:18px 0 0;font-size:14px;color:var(--muted)}.form-note a{color:inherit;text-decoration:underline}
