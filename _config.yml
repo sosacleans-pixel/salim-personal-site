@@ -1,0 +1,20 @@
+# GitHub Pages still publishes main from /. Jekyll builds the public site and
+# leaves internal backend, test, docs, and config files unpublished.
+# Source files stay in the repository.
+exclude:
+  - supabase
+  - scripts
+  - tests
+  - docs
+  - node_modules
+  - vendor
+  - Gemfile
+  - Gemfile.lock
+  - package.json
+  - package-lock.json
+  - README.md
+  - CHANGELOG.md
+  - LICENSE.md
+  - CONTRIBUTING.md
+  - "*.md"
+  - "*.markdown"

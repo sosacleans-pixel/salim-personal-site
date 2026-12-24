@@ -4,6 +4,7 @@
 // The destination address is a server-side secret (CONTACT_TO), never in the website HTML or this file.
 // Secrets used: CONTACT_TO, RESEND_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY.
 // Deploy with verify_jwt = false (public form endpoint).
+// Rate limits: 5 accepted posts per IP / 15 minutes, 3 per email / hour, 20 posts per IP / 15 minutes.
 
 const TO = Deno.env.get("CONTACT_TO") ?? ""; // set as a project secret so the address is never in public code
 const FROM = "Salim Heyaime website <no-reply@coachsalimheyaime.com>";
@@ -14,6 +15,16 @@ const ALLOWED = [
   "http://localhost:8080",
   "http://127.0.0.1:8080",
 ];
+
+const IP_WINDOW_MS = 15 * 60 * 1000;
+const EMAIL_WINDOW_MS = 60 * 60 * 1000;
+const MAX_POSTS_PER_IP = 20;
+const MAX_ACCEPTED_PER_IP = 5;
+const MAX_ACCEPTED_PER_EMAIL = 3;
+
+const postHits = new Map<string, number[]>();
+const acceptedIpHits = new Map<string, number[]>();
+const acceptedEmailHits = new Map<string, number[]>();
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const esc = (s: string) =>
@@ -29,14 +40,56 @@ function cors(origin: string | null) {
   };
 }
 
+function clientIp(req: Request) {
+  const cf = (req.headers.get("cf-connecting-ip") ?? "").trim();
+  if (cf) return cf;
+  const forwarded = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+  if (forwarded) return forwarded;
+  return "unknown";
+}
+
+function prune(map: Map<string, number[]>, key: string, windowMs: number, now: number) {
+  const next = (map.get(key) ?? []).filter((t) => now - t < windowMs);
+  map.set(key, next);
+  return next;
+}
+
+function tooMany(map: Map<string, number[]>, key: string, max: number, windowMs: number, now: number) {
+  return prune(map, key, windowMs, now).length >= max;
+}
+
+function record(map: Map<string, number[]>, key: string, windowMs: number, now: number) {
+  const next = prune(map, key, windowMs, now);
+  next.push(now);
+  map.set(key, next);
+}
+
+function retryAfterSeconds(map: Map<string, number[]>, key: string, windowMs: number, now: number) {
+  const hits = prune(map, key, windowMs, now);
+  if (!hits.length) return Math.ceil(windowMs / 1000);
+  return Math.max(1, Math.ceil((windowMs - (now - hits[0])) / 1000));
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   const h = { ...cors(origin), "Content-Type": "application/json" };
-  const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: h });
+  const reply = (status: number, body: unknown, extra: Record<string, string> = {}) =>
+    new Response(JSON.stringify(body), { status, headers: { ...h, ...extra } });
 
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
   if (req.method !== "POST") return reply(405, { ok: false, error: "Method not allowed" });
   if (origin && !ALLOWED.includes(origin)) return reply(403, { ok: false, error: "Origin not allowed" });
+
+  const now = Date.now();
+  const ip = clientIp(req);
+  if (tooMany(postHits, ip, MAX_POSTS_PER_IP, IP_WINDOW_MS, now)) {
+    return reply(
+      429,
+      { ok: false, error: "Please wait a few minutes before sending another message." },
+      { "Retry-After": String(retryAfterSeconds(postHits, ip, IP_WINDOW_MS, now)) },
+    );
+  }
+  record(postHits, ip, IP_WINDOW_MS, now);
 
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return reply(400, { ok: false, error: "Invalid request" }); }
@@ -51,6 +104,23 @@ Deno.serve(async (req) => {
   const name = s("name", 120), email = s("email", 200), phone = s("phone", 40), message = s("message", 5000);
   if (!name || !message) return reply(400, { ok: false, error: "Please add your name and a message." });
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return reply(400, { ok: false, error: "Please enter a valid email address." });
+
+  const emailKey = email.toLowerCase();
+  if (
+    tooMany(acceptedIpHits, ip, MAX_ACCEPTED_PER_IP, IP_WINDOW_MS, now) ||
+    tooMany(acceptedEmailHits, emailKey, MAX_ACCEPTED_PER_EMAIL, EMAIL_WINDOW_MS, now)
+  ) {
+    const wait = Math.max(
+      retryAfterSeconds(acceptedIpHits, ip, IP_WINDOW_MS, now),
+      retryAfterSeconds(acceptedEmailHits, emailKey, EMAIL_WINDOW_MS, now),
+    );
+    return reply(
+      429,
+      { ok: false, error: "Please wait a few minutes before sending another message." },
+      { "Retry-After": String(wait) },
+    );
+  }
+
   const ua = (req.headers.get("user-agent") ?? "").slice(0, 400);
 
   const ins = await fetch(`${env("SUPABASE_URL")}/rest/v1/personal_site_contacts`, {
@@ -67,6 +137,9 @@ Deno.serve(async (req) => {
     console.error("insert failed", ins.status, await ins.text());
     return reply(500, { ok: false, error: "Something went wrong. Please try again later." });
   }
+
+  record(acceptedIpHits, ip, IP_WINDOW_MS, now);
+  record(acceptedEmailHits, emailKey, EMAIL_WINDOW_MS, now);
 
   const html = `<h2 style="font-family:Georgia,serif">New message from salimheyaime.com</h2>
 <p><strong>Name:</strong> ${esc(name)}<br><strong>Email:</strong> ${esc(email)}${phone ? `<br><strong>Phone:</strong> ${esc(phone)}` : ""}</p>
